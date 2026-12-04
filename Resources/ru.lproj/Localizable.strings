@@ -135,7 +135,6 @@
 "Right" = "Справа";
 "Scroll over the menu bar item to change volume" = "Прокрутите над значком в строке меню, чтобы изменить громкость";
 "Search Lyrics on the Web" = "Найти текст песни в интернете";
-"Search the Web" = "Искать в интернете";
 "Show in %@" = "Показать в %@";
 "Show player and lyrics on the Lock Screen" = "Показывать плеер и текст песни на экране блокировки";
 "Below the Clock" = "Под часами";
@@ -151,3 +150,11 @@
 "Open at Login" = "Открывать при входе";
 "Open Lyric at login" = "Открывать Lyric при входе";
 "Back to Current Line" = "К текущей строке";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "Искать в Google";
+"Try Again" = "Повторить";
+"Mute" = "Выключить звук";
+"Unmute" = "Включить звук";
+"Volume Up" = "Громче";
+"Volume Down" = "Тише";

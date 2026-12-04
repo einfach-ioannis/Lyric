@@ -135,7 +135,6 @@
 "Right" = "右侧";
 "Scroll over the menu bar item to change volume" = "在菜单栏项目上滚动以调整音量";
 "Search Lyrics on the Web" = "在网页上搜索歌词";
-"Search the Web" = "搜索网页";
 "Show in %@" = "在 %@ 中显示";
 "Show player and lyrics on the Lock Screen" = "在锁定屏幕上显示播放器和歌词";
 "Below the Clock" = "时钟下方";
@@ -151,3 +150,11 @@
 "Open at Login" = "登录时打开";
 "Open Lyric at login" = "登录时打开 Lyric";
 "Back to Current Line" = "回到当前歌词";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "在 Google 上搜索";
+"Try Again" = "重试";
+"Mute" = "静音";
+"Unmute" = "取消静音";
+"Volume Up" = "调高音量";
+"Volume Down" = "调低音量";

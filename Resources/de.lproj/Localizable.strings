@@ -135,7 +135,6 @@
 "Right" = "Rechts";
 "Scroll over the menu bar item to change volume" = "Lautstärke durch Scrollen über dem Menüleisten-Symbol ändern";
 "Search Lyrics on the Web" = "Songtext im Web suchen";
-"Search the Web" = "Im Web suchen";
 "Show in %@" = "In %@ zeigen";
 "Show player and lyrics on the Lock Screen" = "Player und Songtext auf dem Sperrbildschirm zeigen";
 "Below the Clock" = "Unter der Uhr";
@@ -151,3 +150,11 @@
 "Open at Login" = "Beim Anmelden öffnen";
 "Open Lyric at login" = "Lyric beim Anmelden öffnen";
 "Back to Current Line" = "Zur aktuellen Zeile";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "Bei Google suchen";
+"Try Again" = "Erneut versuchen";
+"Mute" = "Ton aus";
+"Unmute" = "Ton an";
+"Volume Up" = "Lauter";
+"Volume Down" = "Leiser";

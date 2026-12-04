@@ -321,9 +321,22 @@ final class NowPlayingController {
         currentLyricIndex = nil
 
         loadArtwork(for: track)
+        loadLyrics(for: track)
+    }
 
+    /// Asks LRCLIB again for the current song, skipping anything remembered.
+    func reloadLyrics() {
+        guard let track else { return }
+        detailsTask?.cancel()
+        withAnimation(Theme.Motion.lyric) {
+            lyrics = .loading
+        }
+        loadLyrics(for: track, reload: true)
+    }
+
+    private func loadLyrics(for track: Track, reload: Bool = false) {
         detailsTask = Task {
-            let loadedLyrics = await lyricsService.lyrics(for: track)
+            let loadedLyrics = await lyricsService.lyrics(for: track, reload: reload)
             guard !Task.isCancelled, self.track?.id == track.id else { return }
             withAnimation(Theme.Motion.lyric) {
                 lyrics = loadedLyrics

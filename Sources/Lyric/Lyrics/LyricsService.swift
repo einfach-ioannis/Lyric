@@ -12,23 +12,30 @@ actor LyricsService {
         session = URLSession(configuration: configuration)
     }
 
-    func lyrics(for track: Track) async -> LyricsState {
-        if let cached = cache[track.id] {
+    /// Lyrics for the track. `reload` skips the cache, e.g. after the network came back.
+    func lyrics(for track: Track, reload: Bool = false) async -> LyricsState {
+        if !reload, let cached = cache[track.id] {
             return cached
         }
 
-        let state = await fetch(track)
-        if state != .loading {
+        let (state, isFinal) = await fetch(track)
+        // A failed request is not a missing song: don't remember it, so the next try asks again.
+        if isFinal, state != .loading {
             cache[track.id] = state
+        } else {
+            cache[track.id] = nil
         }
         return state
     }
 
-    private func fetch(_ track: Track) async -> LyricsState {
+    /// The lyrics, and whether the answer is final (false when LRCLIB couldn't be reached).
+    private func fetch(_ track: Track) async -> (LyricsState, Bool) {
         async let exactRecord = exactMatch(for: track)
         async let searchResults = search(title: TitleCleaner.clean(track.title), artist: track.artist)
         let exact = await exactRecord
-        let candidates = await searchResults.filter { record in
+        let results = await searchResults
+        let reachedServer = results != nil
+        let candidates = (results ?? []).filter { record in
             LyricsMatcher.accepts(
                 title: record.trackName,
                 artist: record.artistName,
@@ -38,7 +45,7 @@ actor LyricsService {
         }
 
         if exact?.instrumental == true {
-            return .instrumental
+            return (.instrumental, true)
         }
 
         // Synced uploads, closest in length first (the exact match is closest by definition).
@@ -53,15 +60,15 @@ actor LyricsService {
             let corrected = LyricsConsensus.corrected(base, using: Array(synced.dropFirst()))
             // A moved line may now belong elsewhere in the order.
             let lines = LyricBreaks.inserting(into: corrected.sorted { $0.time < $1.time })
-            return .loaded(Lyrics(lines: lines, isSynced: true))
+            return (.loaded(Lyrics(lines: lines, isSynced: true)), true)
         }
 
         let plain = [exact].compactMap { $0 } + candidates.sorted { durationDistance($0, track) < durationDistance($1, track) }
         if let record = plain.first(where: { $0.plainLyrics?.isEmpty == false || $0.instrumental == true }),
            let state = state(from: record) {
-            return state
+            return (state, true)
         }
-        return .unavailable
+        return (.unavailable, reachedServer)
     }
 
     private func exactMatch(for track: Track) async -> LRCLibRecord? {
@@ -75,13 +82,14 @@ actor LyricsService {
         return await decode(LRCLibRecord.self, from: components?.url)
     }
 
-    private func search(title: String, artist: String) async -> [LRCLibRecord] {
+    /// Matching uploads, or nil when LRCLIB couldn't be reached.
+    private func search(title: String, artist: String) async -> [LRCLibRecord]? {
         var components = URLComponents(string: "https://lrclib.net/api/search")
         components?.queryItems = [
             URLQueryItem(name: "track_name", value: title),
             URLQueryItem(name: "artist_name", value: artist),
         ]
-        return await decode([LRCLibRecord].self, from: components?.url) ?? []
+        return await decode([LRCLibRecord].self, from: components?.url)
     }
 
     private func decode<Value: Decodable>(_ type: Value.Type, from url: URL?) async -> Value? {

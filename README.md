@@ -30,7 +30,8 @@
 
 <p align="center">
   A calm card with the song and live lyrics while your Mac is locked —<br>
-  below the clock or on either side, at the height you like. Or switch it off.
+  below the clock or on either side, at the height you like. Or switch it off.<br>
+  Songs without lyrics get a compact card; it grows and shrinks smoothly as songs change.
 </p>
 
 <br>
@@ -58,7 +59,7 @@
     <td>🎯 <b>Lyrics that line up</b><br>Compares several lyric uploads and fixes lines that are timed wrong.</td>
   </tr>
   <tr>
-    <td>⌨️ <b>Little things</b><br>Copy song or lyrics, ← / → to skip, open at login.</td>
+    <td>⌨️ <b>Little things</b><br>Copy song or lyrics, Space / ← / → to play and skip, ↑ / ↓ for volume, click the speaker to mute, look up missing lyrics on Google, open at login.</td>
     <td>🌍 <b>14 languages</b><br>English, Deutsch, Español, Français, Italiano, Português, Nederlands, Polski, Türkçe, Ελληνικά, Русский, 日本語, 한국어, 简体中文.</td>
   </tr>
 </table>

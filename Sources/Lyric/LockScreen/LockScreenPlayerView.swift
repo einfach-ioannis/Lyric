@@ -2,23 +2,53 @@ import SwiftUI
 
 /// The lock screen card: cover, song, a few lines of live lyrics and progress on a glass
 /// panel tinted with the artwork. Display only — no controls on the lock screen.
+/// Songs without lyrics get the small card; it grows and shrinks as songs change.
 struct LockScreenPlayerView: View {
     @Environment(NowPlayingController.self) private var nowPlaying
     @Environment(AppSettings.self) private var settings
+    @State private var isExpanded = false
+
+    /// Large only for songs that have lyrics to show. While the next song's lyrics load, the
+    /// card keeps its size, so it doesn't jump twice for one change.
+    private var wantsExpanded: Bool? {
+        guard settings.lockScreenShowsLyrics else { return false }
+        switch nowPlaying.lyrics {
+        case .loaded: return true
+        case .loading: return nil
+        case .idle, .unavailable, .instrumental: return false
+        }
+    }
 
     var body: some View {
+        card
+            .frame(height: LockScreenLayout.cardSize(showsLyrics: isExpanded).height)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .onAppear {
+                isExpanded = wantsExpanded ?? settings.lockScreenShowsLyrics
+            }
+            .onChange(of: wantsExpanded) { _, wanted in
+                guard let wanted, wanted != isExpanded else { return }
+                withAnimation(LockScreenLayout.resize) {
+                    isExpanded = wanted
+                }
+            }
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 20) {
             if let track = nowPlaying.track {
                 header(for: track)
-                if settings.lockScreenShowsLyrics {
+                if isExpanded {
                     LockScreenLyricsView()
                         .frame(maxHeight: .infinity)
+                        .transition(.opacity.combined(with: .scale(scale: 0.97, anchor: .top)))
                 }
                 LockScreenProgress()
             }
         }
         .padding(26)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .clipped()
         .background {
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)

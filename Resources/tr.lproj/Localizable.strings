@@ -135,7 +135,6 @@
 "Right" = "Sağ";
 "Scroll over the menu bar item to change volume" = "Ses düzeyini değiştirmek için menü çubuğu öğesinin üzerinde kaydır";
 "Search Lyrics on the Web" = "Şarkı Sözlerini Web'de Ara";
-"Search the Web" = "Web'de Ara";
 "Show in %@" = "%@ İçinde Göster";
 "Show player and lyrics on the Lock Screen" = "Oynatıcıyı ve şarkı sözlerini Kilit Ekranı'nda göster";
 "Below the Clock" = "Saatin altında";
@@ -151,3 +150,11 @@
 "Open at Login" = "Girişte aç";
 "Open Lyric at login" = "Lyric’i girişte aç";
 "Back to Current Line" = "Şu anki satıra dön";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "Google'da Ara";
+"Try Again" = "Tekrar Dene";
+"Mute" = "Sesi Kapat";
+"Unmute" = "Sesi Aç";
+"Volume Up" = "Sesi Artır";
+"Volume Down" = "Sesi Azalt";

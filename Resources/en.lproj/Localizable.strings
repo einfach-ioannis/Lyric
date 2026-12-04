@@ -2,3 +2,11 @@
 "Open at Login" = "Open at Login";
 "Open Lyric at login" = "Open Lyric at login";
 "Back to Current Line" = "Back to Current Line";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "Search on Google";
+"Try Again" = "Try Again";
+"Mute" = "Mute";
+"Unmute" = "Unmute";
+"Volume Up" = "Volume Up";
+"Volume Down" = "Volume Down";

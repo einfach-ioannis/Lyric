@@ -135,7 +135,6 @@
 "Right" = "오른쪽";
 "Scroll over the menu bar item to change volume" = "메뉴 막대 항목 위에서 스크롤하여 음량 조절";
 "Search Lyrics on the Web" = "웹에서 가사 검색";
-"Search the Web" = "웹 검색";
 "Show in %@" = "%@에서 보기";
 "Show player and lyrics on the Lock Screen" = "잠금 화면에 플레이어와 가사 표시";
 "Below the Clock" = "시계 아래";
@@ -151,3 +150,11 @@
 "Open at Login" = "로그인 시 열기";
 "Open Lyric at login" = "로그인 시 Lyric 열기";
 "Back to Current Line" = "현재 가사로 돌아가기";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "Google에서 검색";
+"Try Again" = "다시 시도";
+"Mute" = "음소거";
+"Unmute" = "음소거 해제";
+"Volume Up" = "음량 높이기";
+"Volume Down" = "음량 낮추기";

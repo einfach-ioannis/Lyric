@@ -135,7 +135,6 @@
 "Right" = "Derecha";
 "Scroll over the menu bar item to change volume" = "Desplázate sobre el elemento de la barra de menús para cambiar el volumen";
 "Search Lyrics on the Web" = "Buscar letras en Internet";
-"Search the Web" = "Buscar en Internet";
 "Show in %@" = "Mostrar en %@";
 "Show player and lyrics on the Lock Screen" = "Mostrar el reproductor y las letras en la pantalla de bloqueo";
 "Below the Clock" = "Bajo el reloj";
@@ -151,3 +150,11 @@
 "Open at Login" = "Abrir al iniciar sesión";
 "Open Lyric at login" = "Abrir Lyric al iniciar sesión";
 "Back to Current Line" = "Volver a la línea actual";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "Buscar en Google";
+"Try Again" = "Reintentar";
+"Mute" = "Silenciar";
+"Unmute" = "Activar sonido";
+"Volume Up" = "Subir volumen";
+"Volume Down" = "Bajar volumen";

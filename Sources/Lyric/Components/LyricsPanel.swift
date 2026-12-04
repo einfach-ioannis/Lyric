@@ -20,8 +20,10 @@ struct LyricsPanel: View {
                     Text("Lyrics for this song aren’t available yet.")
                 } actions: {
                     if let track = nowPlaying.track {
-                        Button("Search the Web") {
-                            SongActions.searchLyrics(for: track)
+                        // Side by side when the words fit, stacked in longer languages.
+                        ViewThatFits {
+                            HStack(spacing: 8) { actions(for: track) }
+                            VStack(spacing: 8) { actions(for: track) }
                         }
                     }
                 }
@@ -30,5 +32,15 @@ struct LyricsPanel: View {
         .frame(maxWidth: .infinity)
         .frame(height: Theme.Popover.contentHeight)
         .transition(.opacity)
+    }
+
+    @ViewBuilder
+    private func actions(for track: Track) -> some View {
+        Button("Search on Google", systemImage: "magnifyingglass") {
+            SongActions.searchLyrics(for: track)
+        }
+        Button("Try Again", systemImage: "arrow.clockwise") {
+            nowPlaying.reloadLyrics()
+        }
     }
 }

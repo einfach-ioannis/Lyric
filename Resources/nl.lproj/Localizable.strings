@@ -135,7 +135,6 @@
 "Right" = "Rechts";
 "Scroll over the menu bar item to change volume" = "Scroll over het menubalksymbool om het volume te wijzigen";
 "Search Lyrics on the Web" = "Zoek songteksten op het internet";
-"Search the Web" = "Zoek op het internet";
 "Show in %@" = "Toon in %@";
 "Show player and lyrics on the Lock Screen" = "Toon de speler en songteksten op het toegangsscherm";
 "Below the Clock" = "Onder de klok";
@@ -151,3 +150,11 @@
 "Open at Login" = "Openen bij inloggen";
 "Open Lyric at login" = "Lyric openen bij inloggen";
 "Back to Current Line" = "Terug naar huidige regel";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "Zoek met Google";
+"Try Again" = "Probeer opnieuw";
+"Mute" = "Dempen";
+"Unmute" = "Dempen opheffen";
+"Volume Up" = "Volume omhoog";
+"Volume Down" = "Volume omlaag";

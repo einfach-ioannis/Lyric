@@ -11,9 +11,9 @@ enum SongActions {
         copy(text.trimmingCharacters(in: .whitespacesAndNewlines))
     }
 
-    /// Opens a web search for the song's lyrics.
+    /// Opens a Google search for the song's lyrics.
     static func searchLyrics(for track: Track) {
-        var components = URLComponents(string: "https://duckduckgo.com/")
+        var components = URLComponents(string: "https://www.google.com/search")
         components?.queryItems = [URLQueryItem(name: "q", value: "\(track.artist) \(track.title) lyrics")]
         if let url = components?.url {
             NSWorkspace.shared.open(url)

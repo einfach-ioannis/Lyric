@@ -147,7 +147,7 @@ final class LockScreenController {
     private func reposition() {
         guard let panel, let screen = NSScreen.screens.first else { return }
         let frame = screen.frame
-        let size = LockScreenLayout.cardSize(showsLyrics: settings.lockScreenShowsLyrics)
+        let size = LockScreenLayout.panelSize(showsLyrics: settings.lockScreenShowsLyrics)
         let margin = max(frame.width * 0.05, 48)
         let x = switch settings.lockScreenPlacement {
         case .belowClock: frame.midX - size.width / 2
@@ -206,4 +206,12 @@ enum LockScreenLayout {
     static func cardSize(showsLyrics: Bool) -> CGSize {
         CGSize(width: 400, height: showsLyrics ? 440 : 160)
     }
+
+    /// The panel is as tall as the large card, so the card can grow and shrink inside it
+    /// (top edge fixed). The rest is transparent and lets clicks through.
+    static func panelSize(showsLyrics: Bool) -> CGSize {
+        cardSize(showsLyrics: showsLyrics)
+    }
+
+    static let resize = Animation.spring(duration: 0.55, bounce: 0.18)
 }

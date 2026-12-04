@@ -135,7 +135,6 @@
 "Right" = "右";
 "Scroll over the menu bar item to change volume" = "メニューバー項目の上でスクロールして音量を変更";
 "Search Lyrics on the Web" = "ウェブで歌詞を検索";
-"Search the Web" = "ウェブを検索";
 "Show in %@" = "%@ に表示";
 "Show player and lyrics on the Lock Screen" = "ロック画面にプレーヤーと歌詞を表示";
 "Below the Clock" = "時計の下";
@@ -151,3 +150,11 @@
 "Open at Login" = "ログイン時に開く";
 "Open Lyric at login" = "ログイン時にLyricを開く";
 "Back to Current Line" = "現在の行に戻る";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "Googleで検索";
+"Try Again" = "再試行";
+"Mute" = "消音";
+"Unmute" = "消音解除";
+"Volume Up" = "音量を上げる";
+"Volume Down" = "音量を下げる";

@@ -135,7 +135,6 @@
 "Right" = "Δεξιά";
 "Scroll over the menu bar item to change volume" = "Κάνε κύλιση πάνω από το στοιχείο της γραμμής μενού για να αλλάξεις την ένταση";
 "Search Lyrics on the Web" = "Αναζήτηση στίχων στον ιστό";
-"Search the Web" = "Αναζήτηση στον ιστό";
 "Show in %@" = "Εμφάνιση στο %@";
 "Show player and lyrics on the Lock Screen" = "Εμφάνιση του προγράμματος αναπαραγωγής και των στίχων στην οθόνη κλειδώματος";
 "Below the Clock" = "Κάτω από το ρολόι";
@@ -151,3 +150,11 @@
 "Open at Login" = "Άνοιγμα κατά τη σύνδεση";
 "Open Lyric at login" = "Άνοιγμα του Lyric κατά τη σύνδεση";
 "Back to Current Line" = "Πίσω στην τρέχουσα γραμμή";
+
+/* Lyrics fallback & volume */
+"Search on Google" = "Αναζήτηση στο Google";
+"Try Again" = "Δοκιμάστε ξανά";
+"Mute" = "Σίγαση";
+"Unmute" = "Κατάργηση σίγασης";
+"Volume Up" = "Αύξηση έντασης";
+"Volume Down" = "Μείωση έντασης";
