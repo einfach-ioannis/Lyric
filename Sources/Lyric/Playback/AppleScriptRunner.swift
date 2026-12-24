@@ -36,11 +36,6 @@ nonisolated final class AppleScriptRunner: @unchecked Sendable {
         }
     }
 
-    /// Runs the script and waits for it. Only for rare, on-demand reads.
-    func runAndWait(_ source: String) -> Result<Output, ScriptError> {
-        Self.queue.sync { execute(source) }
-    }
-
     private func execute(_ source: String) -> Result<Output, ScriptError> {
         let script: NSAppleScript
         if let cached = compiledScripts[source] {

@@ -64,7 +64,6 @@
 "Playing on %@" = "Odtwarzanie w %@";
 "Playlists" = "Playlisty";
 "Playlists you make or follow will appear here." = "Utworzone i obserwowane playlisty pojawią się tutaj.";
-"Plays this playlist" = "Odtwarza tę playlistę";
 "Previous Track" = "Poprzedni utwór";
 "Quit Lyric" = "Zakończ Lyric";
 "Redirect URI" = "Redirect URI";
@@ -158,3 +157,6 @@
 "Unmute" = "Wyłącz wyciszenie";
 "Volume Up" = "Głośniej";
 "Volume Down" = "Ciszej";
+"No Songs" = "Brak utworów";
+"Show Songs" = "Pokaż utwory";
+"Spotify doesn’t share this playlist’s songs with other apps. You can still play it." = "Spotify nie udostępnia utworów z tej playlisty innym aplikacjom. Nadal możesz ją odtworzyć.";

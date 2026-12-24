@@ -66,6 +66,67 @@ nonisolated enum AppleMusicScripts {
         """
     }
 
+    /// Plays one song of a playlist; Music goes on with the ones after it.
+    static func play(trackID: String, playlistID: String) -> String {
+        """
+        with timeout of 5 seconds
+            tell application "Music"
+                set p to (first user playlist whose persistent ID is "\(escaped(playlistID))")
+                play (first track of p whose persistent ID is "\(escaped(trackID))")
+            end tell
+        end timeout
+        """
+    }
+
+    /// The playlist's song count, then a batch of its songs. Asking for each property of the
+    /// whole batch at once needs far fewer Apple Events than going song by song.
+    static func songs(playlistID: String, offset: Int, limit: Int) -> String {
+        """
+        with timeout of 10 seconds
+            tell application "Music"
+                set fieldSep to (character id 31)
+                set recordSep to (character id 30)
+                set p to (first user playlist whose persistent ID is "\(escaped(playlistID))")
+                set trackCount to count of tracks of p
+                set firstIndex to \(max(offset, 0) + 1)
+                set lastIndex to \(max(offset, 0) + max(limit, 1))
+                if lastIndex > trackCount then set lastIndex to trackCount
+                set resultText to (trackCount as string) & recordSep
+                if firstIndex > lastIndex then return resultText
+                set trackIDs to persistent ID of tracks firstIndex thru lastIndex of p
+                set trackNames to name of tracks firstIndex thru lastIndex of p
+                set trackArtists to artist of tracks firstIndex thru lastIndex of p
+                set trackDurations to duration of tracks firstIndex thru lastIndex of p
+            end tell
+            repeat with i from 1 to count of trackIDs
+                set resultText to resultText & (item i of trackIDs) & fieldSep & (item i of trackNames) & fieldSep & (item i of trackArtists) & fieldSep & ((item i of trackDurations) as string) & recordSep
+            end repeat
+            return resultText
+        end timeout
+        """
+    }
+
+    static func parseSongs(_ output: String?, offset: Int) -> PlaylistSongPage {
+        let records = records(in: output)
+        guard let total = records.first?.first.flatMap({ Int($0) }) else {
+            return PlaylistSongPage(songs: [], nextOffset: nil)
+        }
+        let rows = records.dropFirst()
+        let songs = rows.enumerated().compactMap { index, fields -> PlaylistSong? in
+            guard fields.count >= 4, !fields[0].isEmpty, !fields[1].isEmpty else { return nil }
+            return PlaylistSong(
+                id: "\(offset + index):\(fields[0])",
+                trackID: fields[0],
+                title: fields[1],
+                artist: fields[2],
+                duration: PlayerScripts.number(from: fields[3]),
+                artworkURL: nil
+            )
+        }
+        let end = offset + rows.count
+        return PlaylistSongPage(songs: songs, nextOffset: rows.isEmpty || end >= total ? nil : end)
+    }
+
     static func reveal(playlistID: String) -> String {
         """
         with timeout of 2 seconds

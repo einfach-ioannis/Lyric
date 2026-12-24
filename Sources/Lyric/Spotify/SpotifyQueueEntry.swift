@@ -19,7 +19,7 @@ nonisolated struct SpotifyQueueEntry: Decodable, Sendable {
             title: name,
             artist: artistNames.isEmpty ? show?.name ?? "" : artistNames.formatted(),
             duration: (durationMs ?? 0) / 1000,
-            artworkURL: album?.images?.first?.url ?? images?.first?.url ?? show?.images?.first?.url
+            artworkURL: album?.images?.thumbnailURL ?? images?.thumbnailURL ?? show?.images?.thumbnailURL
         )
     }
 }

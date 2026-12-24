@@ -40,6 +40,15 @@ enum Theme {
 
     enum Motion {
         static let lyric = Animation.smooth(duration: 0.45)
+        /// Lines flow up with a soft spring, each a moment after the one above it.
+        static func lyricFlow(step: Int) -> Animation {
+            .spring(duration: 0.6, bounce: 0.16).delay(Double(min(max(step, 0), 5)) * 0.035)
+        }
+        /// Switching between the popover's tabs.
+        static let page = Animation.spring(duration: 0.38, bounce: 0.14)
+        /// The tab pill lifting under the pointer, and following it.
+        static let lift = Animation.spring(duration: 0.3, bounce: 0.35)
+        static let follow = Animation.interactiveSpring(duration: 0.18)
         static let quick = Animation.snappy(duration: 0.2)
         static let menuBarLine = Animation.smooth(duration: 0.35)
         static let backdrop = Animation.smooth(duration: 0.6)

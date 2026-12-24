@@ -64,7 +64,6 @@
 "Playing on %@" = "%@ üzerinde çalıyor";
 "Playlists" = "Çalma Listeleri";
 "Playlists you make or follow will appear here." = "Oluşturduğun veya takip ettiğin çalma listeleri burada görünür.";
-"Plays this playlist" = "Bu çalma listesini çalar";
 "Previous Track" = "Önceki Parça";
 "Quit Lyric" = "Lyric'ten Çık";
 "Redirect URI" = "Redirect URI";
@@ -158,3 +157,6 @@
 "Unmute" = "Sesi Aç";
 "Volume Up" = "Sesi Artır";
 "Volume Down" = "Sesi Azalt";
+"No Songs" = "Şarkı yok";
+"Show Songs" = "Şarkıları göster";
+"Spotify doesn’t share this playlist’s songs with other apps. You can still play it." = "Spotify bu çalma listesinin şarkılarını diğer uygulamalarla paylaşmıyor. Yine de çalabilirsin.";

@@ -64,7 +64,6 @@
 "Playing on %@" = "%@ で再生中";
 "Playlists" = "プレイリスト";
 "Playlists you make or follow will appear here." = "作成またはフォローしたプレイリストがここに表示されます。";
-"Plays this playlist" = "このプレイリストを再生";
 "Previous Track" = "前の曲";
 "Quit Lyric" = "Lyric を終了";
 "Redirect URI" = "Redirect URI";
@@ -158,3 +157,6 @@
 "Unmute" = "消音解除";
 "Volume Up" = "音量を上げる";
 "Volume Down" = "音量を下げる";
+"No Songs" = "曲がありません";
+"Show Songs" = "曲を表示";
+"Spotify doesn’t share this playlist’s songs with other apps. You can still play it." = "Spotifyはこのプレイリストの曲をほかのアプリに公開していません。再生はできます。";

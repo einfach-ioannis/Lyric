@@ -64,7 +64,6 @@
 "Playing on %@" = "Speelt af in %@";
 "Playlists" = "Playlists";
 "Playlists you make or follow will appear here." = "Playlists die je maakt of volgt, verschijnen hier.";
-"Plays this playlist" = "Speelt deze playlist af";
 "Previous Track" = "Vorig nummer";
 "Quit Lyric" = "Stop Lyric";
 "Redirect URI" = "Redirect URI";
@@ -158,3 +157,6 @@
 "Unmute" = "Dempen opheffen";
 "Volume Up" = "Volume omhoog";
 "Volume Down" = "Volume omlaag";
+"No Songs" = "Geen nummers";
+"Show Songs" = "Toon nummers";
+"Spotify doesn’t share this playlist’s songs with other apps. You can still play it." = "Spotify deelt de nummers van deze playlist niet met andere apps. Je kunt hem wel afspelen.";

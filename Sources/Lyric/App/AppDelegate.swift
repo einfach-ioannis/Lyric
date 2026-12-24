@@ -12,6 +12,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private let onboarding = OnboardingWindowController()
     private var trackObservation: Task<Void, Never>?
     private var shuffleObservation: Task<Void, Never>?
+    private var displayObservation: Task<Void, Never>?
 
     private let logger = Logger(subsystem: "lyric.einfach.de", category: "URL")
 
@@ -71,6 +72,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationWillTerminate(_ notification: Notification) {
         trackObservation?.cancel()
         shuffleObservation?.cancel()
+        displayObservation?.cancel()
     }
 
     @objc private func handleGetURLEvent(_ event: NSAppleEventDescriptor, withReplyEvent reply: NSAppleEventDescriptor) {
@@ -91,6 +93,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         trackObservation = Task { [library] in
             for await track in tracks {
                 library.trackDidChange(track)
+            }
+        }
+
+        // Lyrics in the menu bar need the exact position; every other style doesn't.
+        let displays = Observations { [settings] in settings.menuBarDisplay }
+        displayObservation = Task { [nowPlaying] in
+            for await display in displays {
+                nowPlaying.setWatching(.menuBarLyrics, display == .lyrics)
             }
         }
 

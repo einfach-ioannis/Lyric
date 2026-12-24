@@ -19,4 +19,11 @@ nonisolated struct Lyrics: Equatable, Sendable {
         }
         return low
     }
+
+    /// When the line after `time` begins, or `nil` past the last one.
+    func nextLineTime(after time: TimeInterval) -> TimeInterval? {
+        guard isSynced else { return nil }
+        let next = lineIndex(at: time).map { $0 + 1 } ?? 0
+        return lines.indices.contains(next) ? lines[next].time : nil
+    }
 }

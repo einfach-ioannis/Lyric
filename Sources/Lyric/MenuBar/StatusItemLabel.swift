@@ -34,7 +34,7 @@ struct StatusItemLabel: View {
         .frame(minWidth: Theme.MenuBar.minimumWidth)
         .frame(height: Theme.MenuBar.highlightHeight)
         .background {
-            if itemState.isPopoverShown {
+            if itemState.showsHighlight {
                 Capsule()
                     .fill(.quaternary)
             }

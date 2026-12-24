@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A playlist tile. Clicking plays it straight away; the context menu can show it in its app.
+/// A playlist tile. Clicking shows its songs; the play button on its cover starts it straight away.
 struct PlaylistCard: View {
     let playlist: PlaylistSummary
 
@@ -8,21 +8,9 @@ struct PlaylistCard: View {
     @State private var isHovering = false
 
     var body: some View {
-        Button(action: play) {
+        Button(action: open) {
             HStack(spacing: Theme.Spacing.small) {
                 artwork
-                    .overlay {
-                        if isHovering {
-                            ZStack {
-                                Color.black.opacity(0.35)
-                                Image(systemName: "play.fill")
-                                    .font(.callout)
-                                    .foregroundStyle(.white)
-                            }
-                            .clipShape(.rect(cornerRadius: Theme.Radius.artworkSmall))
-                            .transition(.opacity)
-                        }
-                    }
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(playlist.name)
@@ -41,17 +29,40 @@ struct PlaylistCard: View {
             .padding(Theme.Spacing.compact)
         }
         .buttonStyle(CardButtonStyle())
+        .help(Text(playlist.name))
+        .accessibilityHint(Text("Show Songs"))
+        .overlay(alignment: .leading) {
+            if isHovering {
+                playButton
+                    .padding(.leading, Theme.Spacing.compact)
+                    .transition(.opacity)
+            }
+        }
         .onHover { hovering in
             withAnimation(Theme.Motion.quick) { isHovering = hovering }
         }
         .contextMenu {
             Button("Play", systemImage: "play.fill", action: play)
+            Button("Show Songs", systemImage: "music.note.list", action: open)
             Button("Show in \(playlist.source.displayName)", systemImage: "arrow.up.forward.app") {
                 library.reveal(playlist)
             }
         }
+        .accessibilityAction(named: Text("Play"), play)
+    }
+
+    private var playButton: some View {
+        Button(action: play) {
+            Image(systemName: "play.fill")
+                .font(.callout)
+                .foregroundStyle(.white)
+                .frame(width: Theme.Popover.playlistArtworkSize, height: Theme.Popover.playlistArtworkSize)
+                .background(.black.opacity(0.45), in: .rect(cornerRadius: Theme.Radius.artworkSmall))
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
         .help(Text("Play \(playlist.name)"))
-        .accessibilityHint(Text("Plays this playlist"))
+        .accessibilityLabel(Text("Play \(playlist.name)"))
     }
 
     @ViewBuilder
@@ -61,6 +72,10 @@ struct PlaylistCard: View {
         } else {
             RemoteArtwork(url: playlist.artworkURL, size: Theme.Popover.playlistArtworkSize, cornerRadius: Theme.Radius.artworkSmall)
         }
+    }
+
+    private func open() {
+        withAnimation(Theme.Motion.quick) { library.open(playlist) }
     }
 
     private func play() {

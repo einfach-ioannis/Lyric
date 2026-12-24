@@ -67,6 +67,7 @@ final class LockScreenController {
         reposition()
         panel.alphaValue = 1
         panel.orderFrontRegardless()
+        nowPlaying.setWatching(.lockScreen, true)
         previewTask?.cancel()
         previewTask = Task { [weak self] in
             try? await Task.sleep(for: .seconds(4))
@@ -132,10 +133,12 @@ final class LockScreenController {
         }
         space?.add(panel)
         panel.animator().alphaValue = 1
+        nowPlaying.setWatching(.lockScreen, true)
     }
 
     private func hide() {
         guard let panel else { return }
+        nowPlaying.setWatching(.lockScreen, false)
         space?.remove(panel)
         panel.orderOut(nil)
         // Drop the card and the space, so nothing of Lyric stays above the system or keeps

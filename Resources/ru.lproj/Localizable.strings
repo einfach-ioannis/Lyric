@@ -64,7 +64,6 @@
 "Playing on %@" = "Играет в %@";
 "Playlists" = "Плейлисты";
 "Playlists you make or follow will appear here." = "Здесь появятся созданные вами плейлисты и плейлисты, на которые вы подписаны.";
-"Plays this playlist" = "Воспроизводит этот плейлист";
 "Previous Track" = "Предыдущий трек";
 "Quit Lyric" = "Завершить Lyric";
 "Redirect URI" = "Redirect URI";
@@ -158,3 +157,6 @@
 "Unmute" = "Включить звук";
 "Volume Up" = "Громче";
 "Volume Down" = "Тише";
+"No Songs" = "Нет песен";
+"Show Songs" = "Показать песни";
+"Spotify doesn’t share this playlist’s songs with other apps. You can still play it." = "Spotify не передаёт песни этого плейлиста другим приложениям. Но его можно воспроизвести.";

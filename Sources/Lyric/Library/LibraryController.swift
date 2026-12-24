@@ -11,6 +11,11 @@ final class LibraryController {
     /// `nil` while unknown (loading, or not supported for this source / not connected).
     private(set) var isFavorite: Bool?
     private(set) var playlists: [PlaylistSummary] = []
+    /// Why the playlists couldn't be loaded, while there are none to show.
+    private(set) var playlistsError: String?
+    private(set) var isLoadingPlaylists = false
+    /// The playlist whose songs are shown in the Playlists tab.
+    private(set) var openPlaylist: PlaylistSongList?
     private(set) var upNext: [QueueItem] = []
     private(set) var spotifyConnection: SpotifyConnectionState = .notConfigured
     /// The Spotify Client ID the person pasted into Settings.
@@ -26,6 +31,9 @@ final class LibraryController {
     @ObservationIgnored private var trackTask: Task<Void, Never>?
     @ObservationIgnored private var favoriteTask: Task<Void, Never>?
     @ObservationIgnored private var playlistsTask: Task<Void, Never>?
+    /// What the loaded playlists belong to and when they arrived, so opening the tab again is instant.
+    @ObservationIgnored private var playlistsLoaded: (source: PlayerSource, date: Date)?
+    private let playlistsMaximumAge: TimeInterval = 120
     @ObservationIgnored private var connectTask: Task<Void, Never>?
     @ObservationIgnored private var queueTask: Task<Void, Never>?
 
@@ -54,6 +62,9 @@ final class LibraryController {
         isFavorite = nil
         if track == nil || sourceChanged {
             upNext = []
+        }
+        if let track, let openPlaylist, openPlaylist.playlist.source != track.source {
+            closePlaylist()
         }
         guard let track else { return }
 
@@ -85,8 +96,12 @@ final class LibraryController {
                 // Let a burst of track changes settle before asking Music.
                 await Task.yield()
                 guard !Task.isCancelled else { return }
-                isFavorite = appleMusic.isCurrentTrackFavorite()
-                upNext = appleMusic.upNext(limit: 10)
+                let favorite = await appleMusic.isCurrentTrackFavorite()
+                guard !Task.isCancelled else { return }
+                isFavorite = favorite
+                let queue = await appleMusic.upNext(limit: 10)
+                guard !Task.isCancelled else { return }
+                upNext = queue
             }
         }
     }
@@ -106,7 +121,9 @@ final class LibraryController {
                     guard !Task.isCancelled else { return }
                     upNext = queue
                 case .appleMusic:
-                    upNext = appleMusic.upNext(limit: 10)
+                    let queue = await appleMusic.upNext(limit: 10)
+                    guard !Task.isCancelled, currentTrack?.id == track.id else { return }
+                    upNext = queue
                 }
             }
         }
@@ -119,9 +136,12 @@ final class LibraryController {
 
         switch track.source {
         case .appleMusic:
-            appleMusic.setCurrentTrackFavorite(desired)
-            // Music reports nothing back, so read the state to catch a failed change.
-            if let actual = appleMusic.isCurrentTrackFavorite() {
+            favoriteTask?.cancel()
+            favoriteTask = Task {
+                await appleMusic.setCurrentTrackFavorite(desired)
+                // Music reports nothing back, so read the state to catch a failed change.
+                let actual = await appleMusic.isCurrentTrackFavorite()
+                guard !Task.isCancelled, currentTrack?.id == track.id, let actual else { return }
                 isFavorite = actual
             }
         case .spotify:
@@ -148,40 +168,96 @@ final class LibraryController {
         switch playlist.source {
         case .spotify:
             // Works without Premium. If Spotify refuses the context, show it instead.
-            if !SpotifyPlaylistPlayer.play(uri: playlist.id) {
-                SpotifyPlaylistPlayer.open(uri: playlist.id)
+            Task {
+                if await !SpotifyPlaylistPlayer.play(uri: playlist.id) {
+                    SpotifyPlaylistPlayer.open(uri: playlist.id)
+                }
             }
         case .appleMusic:
-            appleMusic.play(playlist)
+            Task { await appleMusic.play(playlist) }
         }
+    }
+
+    /// Plays one song; the playlist goes on after it.
+    func play(_ song: PlaylistSong, in playlist: PlaylistSummary) {
+        switch playlist.source {
+        case .spotify:
+            Task { await SpotifyPlaylistPlayer.play(uri: song.trackID, context: playlist.id) }
+        case .appleMusic:
+            Task { await appleMusic.play(song, in: playlist) }
+        }
+    }
+
+    /// Shows the playlist's songs in the Playlists tab.
+    func open(_ playlist: PlaylistSummary) {
+        openPlaylist?.cancel()
+        let list = PlaylistSongList(playlist: playlist) { [weak self, client, appleMusic] offset in
+            switch playlist.source {
+            case .spotify:
+                do {
+                    return try await client.songs(in: playlist, offset: offset)
+                } catch {
+                    self?.handleSpotifyError(error)
+                    throw error
+                }
+            case .appleMusic:
+                return await appleMusic.songs(in: playlist, offset: offset)
+            }
+        }
+        openPlaylist = list
+        list.loadMore()
+    }
+
+    func closePlaylist() {
+        openPlaylist?.cancel()
+        openPlaylist = nil
     }
 
     /// Shows the playlist in its app.
     func reveal(_ playlist: PlaylistSummary) {
         switch playlist.source {
         case .spotify: SpotifyPlaylistPlayer.open(uri: playlist.id)
-        case .appleMusic: appleMusic.reveal(playlist)
+        case .appleMusic: Task { await appleMusic.reveal(playlist) }
         }
     }
 
-    func reloadPlaylists() {
-        playlistsTask?.cancel()
+    /// Loads the playlists of the current player, unless they arrived a moment ago.
+    func reloadPlaylists(force: Bool = false) {
         let source = currentTrack?.source ?? (isSpotifyConnected ? .spotify : .appleMusic)
+        if !force, !playlists.isEmpty, let playlistsLoaded, playlistsLoaded.source == source,
+           Date.now.timeIntervalSince(playlistsLoaded.date) < playlistsMaximumAge {
+            return
+        }
+        playlistsTask?.cancel()
+        isLoadingPlaylists = false
+        playlistsError = nil
+        if playlists.contains(where: { $0.source != source }) {
+            playlists = []
+        }
 
         switch source {
         case .appleMusic:
-            playlists = appleMusic.playlists()
+            isLoadingPlaylists = true
+            playlistsTask = Task {
+                let loaded = await appleMusic.playlists()
+                guard !Task.isCancelled else { return }
+                show(loaded, from: .appleMusic)
+            }
         case .spotify:
             guard isSpotifyConnected else {
                 playlists = []
                 return
             }
+            isLoadingPlaylists = true
             playlistsTask = Task { [client] in
                 do {
                     let loaded = try await client.playlists()
                     guard !Task.isCancelled else { return }
-                    playlists = loaded
+                    show(loaded, from: .spotify)
                 } catch {
+                    guard !Task.isCancelled else { return }
+                    isLoadingPlaylists = false
+                    playlistsError = error.localizedDescription
                     handleSpotifyError(error)
                 }
             }
@@ -250,7 +326,7 @@ final class LibraryController {
                 if currentTrack?.source == .spotify {
                     trackDidChange(currentTrack)
                 }
-                reloadPlaylists()
+                reloadPlaylists(force: true)
             } catch is CancellationError {
                 return
             } catch {
@@ -261,6 +337,14 @@ final class LibraryController {
     }
 
     // MARK: - Private
+
+    private func show(_ loaded: [PlaylistSummary], from source: PlayerSource) {
+        isLoadingPlaylists = false
+        playlistsLoaded = (source, .now)
+        if playlists != loaded {
+            playlists = loaded
+        }
+    }
 
     private var trimmedClientID: String {
         spotifyClientID.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -296,6 +380,10 @@ final class LibraryController {
 
     private func clearSpotifyData() {
         playlists.removeAll { $0.source == .spotify }
+        isLoadingPlaylists = false
+        if openPlaylist?.playlist.source == .spotify {
+            closePlaylist()
+        }
         if currentTrack?.source == .spotify {
             isFavorite = nil
             upNext = []

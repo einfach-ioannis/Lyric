@@ -7,13 +7,20 @@ import SwiftUI
 final class NowPlayingController {
     private(set) var track: Track?
     private(set) var isPlaying = false {
-        didSet { if isPlaying != oldValue { updatePausedLong() } }
+        didSet {
+            guard isPlaying != oldValue else { return }
+            updatePausedLong()
+            scheduleNextLyric()
+            startPolling()
+        }
     }
     /// True once playback has stayed paused past `pauseCollapseDelay`, so short pauses keep the full menu bar item.
     private(set) var isPausedLong = false
     @ObservationIgnored private var pausedLongTask: Task<Void, Never>?
     private let pauseCollapseDelay: Duration = .seconds(10)
     private(set) var artwork: NSImage?
+    /// The cover, blurred for the background. Stays until the next song's is ready.
+    private(set) var backdrop: NSImage?
     private(set) var accent: Color = .white
     private(set) var lyrics: LyricsState = .idle
     private(set) var currentLyricIndex: Int?
@@ -39,7 +46,10 @@ final class NowPlayingController {
     /// Counts commands sent, so a reading that started before one can be told apart.
     @ObservationIgnored private var commandGeneration = 0
     @ObservationIgnored private let lyricsService = LyricsService()
-    @ObservationIgnored private var tickTask: Task<Void, Never>?
+    @ObservationIgnored private var pollTask: Task<Void, Never>?
+    @ObservationIgnored private var lyricTask: Task<Void, Never>?
+    @ObservationIgnored private var watchers: Set<Watcher> = []
+    @ObservationIgnored private var trackChangedAt: Date = .distantPast
     @ObservationIgnored private var detailsTask: Task<Void, Never>?
     @ObservationIgnored private var artworkTask: Task<Void, Never>?
     /// When the last artwork attempt for the current track finished without an image.
@@ -84,7 +94,7 @@ final class NowPlayingController {
     // MARK: Lifecycle
 
     func start() {
-        guard tickTask == nil else { return }
+        guard observers.isEmpty else { return }
         updatePausedLong()
 
         let center = DistributedNotificationCenter.default()
@@ -97,18 +107,67 @@ final class NowPlayingController {
             observers.append(observer)
         }
 
-        tickTask = Task { [weak self] in
-            var tick = 0
+        refresh()
+        startPolling()
+    }
+
+    /// Something on screen that follows the song closely.
+    enum Watcher {
+        case popover, lockScreen, menuBarLyrics
+    }
+
+    /// Tells the controller what is on screen. With nothing watching, it leaves the player mostly
+    /// alone: the players announce song changes, play and pause themselves.
+    func setWatching(_ watcher: Watcher, _ isWatching: Bool) {
+        let wasWatched = isWatched
+        if isWatching {
+            watchers.insert(watcher)
+        } else {
+            watchers.remove(watcher)
+        }
+        guard isWatched != wasWatched else { return }
+        updateLyricIndex()
+        if isWatched { refresh() }
+        startPolling()
+    }
+
+    private var isWatched: Bool { !watchers.isEmpty }
+
+    private var pollInterval: Duration {
+        // Covers often arrive late or wrong right after a song starts.
+        let isSettling = track != nil
+            && Date.now.timeIntervalSince(trackChangedAt) < (artwork == nil ? 60 : 10)
+        if isWatched || isSettling {
+            return isPlaying ? .seconds(2) : .seconds(3)
+        }
+        return isPlaying ? .seconds(10) : .seconds(15)
+    }
+
+    /// Reads the player now and then, for what it doesn't announce (seeking, volume, shuffle).
+    private func startPolling() {
+        guard !observers.isEmpty else { return }
+        pollTask?.cancel()
+        pollTask = Task { [weak self] in
             while !Task.isCancelled {
-                guard let self else { return }
-                let pollEvery = isPlaying ? 8 : 12
-                if tick.isMultiple(of: pollEvery) {
-                    refresh()
-                }
-                updateLyricIndex()
-                tick += 1
-                try? await Task.sleep(for: .milliseconds(250))
+                guard let interval = self?.pollInterval else { return }
+                try? await Task.sleep(for: interval, tolerance: interval / 10)
+                guard !Task.isCancelled else { return }
+                self?.refresh()
             }
+        }
+    }
+
+    /// Wakes up exactly when the next line begins, instead of checking all the time.
+    private func scheduleNextLyric() {
+        lyricTask?.cancel()
+        lyricTask = nil
+        guard isWatched, isPlaying, let loadedLyrics else { return }
+        let time = lyricTime(at: .now)
+        guard let next = loadedLyrics.nextLineTime(after: time) else { return }
+        lyricTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(max(next - time, 0.05)), tolerance: .milliseconds(20))
+            guard !Task.isCancelled else { return }
+            self?.updateLyricIndex()
         }
     }
 
@@ -235,7 +294,9 @@ final class NowPlayingController {
 
         if trackChanged {
             track = snapshot.track
+            trackChangedAt = .now
             loadDetails(for: snapshot.track)
+            startPolling()
         } else if snapshot.track.artworkURL != track?.artworkURL {
             // Spotify often reports the previous cover (or none) right as a track changes.
             track = snapshot.track
@@ -273,6 +334,7 @@ final class NowPlayingController {
         track = nil
         isPlaying = false
         artwork = nil
+        backdrop = nil
         accent = .white
         lyrics = .idle
         currentLyricIndex = nil
@@ -297,6 +359,7 @@ final class NowPlayingController {
     }
 
     private func updateLyricIndex() {
+        defer { scheduleNextLyric() }
         guard case .loaded(let lyrics) = lyrics else {
             if currentLyricIndex != nil { currentLyricIndex = nil }
             return
@@ -354,10 +417,18 @@ final class NowPlayingController {
             artworkTask = nil
             if let artworkData, let image = NSImage(data: artworkData) {
                 artwork = image
-                accent = await ArtworkPalette.accent(from: artworkData) ?? .white
+                async let blurred = ArtworkBlur.backdrop(from: artworkData)
+                let newAccent = await ArtworkPalette.accent(from: artworkData) ?? .white
+                let newBackdrop = await blurred
+                guard !Task.isCancelled, self.track?.id == track.id else { return }
+                accent = newAccent
+                backdrop = newBackdrop
             } else {
                 artworkFailedAt = .now
-                if artwork == nil { accent = .white }
+                if artwork == nil {
+                    accent = .white
+                    backdrop = nil
+                }
             }
         }
     }

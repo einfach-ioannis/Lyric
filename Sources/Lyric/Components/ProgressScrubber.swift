@@ -7,7 +7,7 @@ struct ProgressScrubber: View {
     @State private var scrubProgress: Double?
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+        TimelineView(.animation(minimumInterval: 0.5, paused: !nowPlaying.isPlaying)) { context in
             let duration = nowPlaying.track?.duration ?? 0
             let progress = scrubProgress ?? nowPlaying.progress(at: context.date)
             let elapsed = Duration.seconds(progress * duration)

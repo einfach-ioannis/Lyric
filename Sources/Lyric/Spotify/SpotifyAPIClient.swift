@@ -62,26 +62,68 @@ actor SpotifyAPIClient {
     // MARK: - Library
 
     func isSaved(trackID: String) async throws -> Bool {
-        let flags: [Bool] = try await getJSON(path: "me/tracks/contains", query: [URLQueryItem(name: "ids", value: trackID)])
+        let flags: [Bool] = try await either {
+            try await self.getJSON(path: "me/library/contains", query: [URLQueryItem(name: "uris", value: "spotify:track:\(trackID)")])
+        } or: {
+            try await self.getJSON(path: "me/tracks/contains", query: [URLQueryItem(name: "ids", value: trackID)])
+        }
         return flags.first ?? false
     }
 
     func setSaved(_ saved: Bool, trackID: String) async throws {
         let body = try JSONEncoder().encode(["ids": [trackID]])
-        let (_, response) = try await send(
-            method: saved ? "PUT" : "DELETE",
-            path: "me/tracks",
-            query: [URLQueryItem(name: "ids", value: trackID)],
-            jsonBody: body
-        )
-        try Self.expectSuccess(response)
+        let method = saved ? "PUT" : "DELETE"
+        try await either {
+            let (_, response) = try await self.send(
+                method: method,
+                path: "me/library",
+                query: [URLQueryItem(name: "uris", value: "spotify:track:\(trackID)")]
+            )
+            try Self.expectSuccess(response)
+        } or: {
+            let (_, response) = try await self.send(
+                method: method,
+                path: "me/tracks",
+                query: [URLQueryItem(name: "ids", value: trackID)],
+                jsonBody: body
+            )
+            try Self.expectSuccess(response)
+        }
     }
 
-    /// "Liked Songs" plus the first 50 of the person's playlists.
+    /// "Liked Songs" plus all of the person's playlists.
     func playlists() async throws -> [PlaylistSummary] {
-        let page: SpotifyPlaylistPage = try await getJSON(path: "me/playlists", query: [URLQueryItem(name: "limit", value: "50")])
-        let liked: SpotifyTotal? = try? await getJSON(path: "me/tracks", query: [URLQueryItem(name: "limit", value: "1")])
-        return page.summaries(userID: tokens?.userID ?? "", likedSongCount: liked?.total)
+        async let liked: SpotifyTotal? = try? getJSON(path: "me/tracks", query: [URLQueryItem(name: "limit", value: "1")])
+        var all: SpotifyPlaylistPage = try await getJSON(path: "me/playlists", query: Self.pageQuery(offset: 0))
+        while all.next != nil, all.items.count < Self.maximumPlaylists {
+            let page: SpotifyPlaylistPage = try await getJSON(path: "me/playlists", query: Self.pageQuery(offset: all.items.count))
+            guard !page.items.isEmpty else { break }
+            all.items += page.items
+            all.next = page.next
+        }
+        return all.summaries(userID: tokens?.userID ?? "", likedSongCount: await liked?.total)
+    }
+
+    /// Up to 50 songs of a playlist (or Liked Songs) from `offset` on.
+    func songs(in playlist: PlaylistSummary, offset: Int) async throws -> PlaylistSongPage {
+        let query = Self.pageQuery(offset: offset)
+        let page: SpotifyPlaylistSongsPage
+        if playlist.isLikedSongs {
+            page = try await getJSON(path: "me/tracks", query: query)
+        } else {
+            let id = playlist.id.split(separator: ":").last.map(String.init) ?? ""
+            do {
+                page = try await either {
+                    try await self.getJSON(path: "playlists/\(id)/items", query: query)
+                } or: {
+                    try await self.getJSON(path: "playlists/\(id)/tracks", query: query)
+                }
+            } catch SpotifyError.http(let status) where status == 403 || status == 404 {
+                // Spotify keeps the songs of its own and some followed playlists to itself.
+                throw SpotifyError.songsNotShared
+            }
+        }
+        return page.page(offset: offset)
     }
 
     /// Upcoming songs; empty when nothing is playing or the queue isn't available.
@@ -97,6 +139,19 @@ actor SpotifyAPIClient {
     }
 
     // MARK: - Requests
+
+    /// Spotify renamed some addresses in 2026, and which one an app may use depends on its age:
+    /// tries the new one first, then the old one.
+    private func either<Value: Sendable>(
+        _ new: () async throws -> Value,
+        or old: () async throws -> Value
+    ) async throws -> Value {
+        do {
+            return try await new()
+        } catch SpotifyError.http(let status) where [400, 403, 404].contains(status) {
+            return try await old()
+        }
+    }
 
     private func getJSON<Value: Decodable>(path: String, query: [URLQueryItem] = []) async throws -> Value {
         let (data, response) = try await send(method: "GET", path: path, query: query)
@@ -221,6 +276,12 @@ actor SpotifyAPIClient {
     }
 
     // MARK: - Helpers
+
+    private static let maximumPlaylists = 2000
+
+    private static func pageQuery(offset: Int) -> [URLQueryItem] {
+        [URLQueryItem(name: "limit", value: "50"), URLQueryItem(name: "offset", value: String(offset))]
+    }
 
     private static func expectSuccess(_ response: HTTPURLResponse) throws {
         guard (200..<300).contains(response.statusCode) else {

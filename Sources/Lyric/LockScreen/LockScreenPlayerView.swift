@@ -52,7 +52,7 @@ struct LockScreenPlayerView: View {
         .background {
             ZStack {
                 Rectangle().fill(.ultraThinMaterial)
-                ArtworkBackdrop(image: nowPlaying.artwork, accent: nowPlaying.accent)
+                ArtworkBackdrop(image: nowPlaying.backdrop, accent: nowPlaying.accent)
                 Color.black.opacity(0.2)
             }
             .clipShape(.rect(cornerRadius: 34))
@@ -100,7 +100,7 @@ struct LockScreenLyricsView: View {
                                 line: line,
                                 isSynced: lyrics.isSynced,
                                 isCurrent: line.id == nowPlaying.currentLyricIndex,
-                                distance: nowPlaying.currentLyricIndex.map { abs(line.id - $0) },
+                                offset: line.id - (nowPlaying.currentLyricIndex ?? -1),
                                 nextTime: line.id + 1 < lyrics.lines.count ? lyrics.lines[line.id + 1].time : nil,
                                 fontSize: 28
                             )
@@ -128,7 +128,7 @@ struct LockScreenLyricsView: View {
                 }
             }
             .onChange(of: nowPlaying.currentLyricIndex, initial: true) { _, index in
-                withAnimation(Theme.Motion.lyric) {
+                withAnimation(Theme.Motion.lyricFlow(step: 0)) {
                     position.scrollTo(id: index ?? 0, anchor: .center)
                 }
             }
@@ -155,7 +155,7 @@ struct LockScreenProgress: View {
     @Environment(NowPlayingController.self) private var nowPlaying
 
     var body: some View {
-        TimelineView(.periodic(from: .now, by: 0.5)) { context in
+        TimelineView(.animation(minimumInterval: 0.5, paused: !nowPlaying.isPlaying)) { context in
             let duration = nowPlaying.track?.duration ?? 0
             let progress = nowPlaying.progress(at: context.date)
             VStack(spacing: 6) {

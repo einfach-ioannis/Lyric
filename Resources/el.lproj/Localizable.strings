@@ -64,7 +64,6 @@
 "Playing on %@" = "Αναπαράγεται στο %@";
 "Playlists" = "Λίστες αναπαραγωγής";
 "Playlists you make or follow will appear here." = "Οι λίστες αναπαραγωγής που δημιουργείς ή ακολουθείς θα εμφανίζονται εδώ.";
-"Plays this playlist" = "Αναπαραγωγή αυτής της λίστας";
 "Previous Track" = "Προηγούμενο κομμάτι";
 "Quit Lyric" = "Έξοδος από το Lyric";
 "Redirect URI" = "Redirect URI";
@@ -158,3 +157,6 @@
 "Unmute" = "Κατάργηση σίγασης";
 "Volume Up" = "Αύξηση έντασης";
 "Volume Down" = "Μείωση έντασης";
+"No Songs" = "Δεν υπάρχουν τραγούδια";
+"Show Songs" = "Εμφάνιση τραγουδιών";
+"Spotify doesn’t share this playlist’s songs with other apps. You can still play it." = "Το Spotify δεν κοινοποιεί τα τραγούδια αυτής της playlist σε άλλες εφαρμογές. Μπορείς όμως να την αναπαράγεις.";

@@ -31,7 +31,6 @@ struct LyricsPanel: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: Theme.Popover.contentHeight)
-        .transition(.opacity)
     }
 
     @ViewBuilder

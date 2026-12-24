@@ -52,7 +52,7 @@
 <table>
   <tr>
     <td width="50%">⏯️ <b>Full controls</b><br>Play, skip, shuffle, repeat, volume and scrubbing.</td>
-    <td width="50%">📜 <b>Up Next &amp; Playlists</b><br>See what's coming and start any playlist in one click.</td>
+    <td width="50%">📜 <b>Up Next &amp; Playlists</b><br>See what's coming, open any playlist and play any song in it.</td>
   </tr>
   <tr>
     <td>❤️ <b>Favorites</b><br>Like the current song in Spotify or Apple Music.</td>

@@ -6,10 +6,20 @@ struct RemoteArtwork: View {
     let size: Double
     let cornerRadius: Double
 
+    @Environment(\.displayScale) private var displayScale
+    @State private var loaded: (url: URL, image: NSImage)?
+
+    private var pixels: Int { Int((size * displayScale).rounded(.up)) }
+
+    private var image: NSImage? {
+        if let loaded, loaded.url == url { return loaded.image }
+        return ThumbnailCache.cached(url, pixels: pixels)
+    }
+
     var body: some View {
-        AsyncImage(url: url) { phase in
-            if let image = phase.image {
-                image
+        ZStack {
+            if let image {
+                Image(nsImage: image)
                     .resizable()
                     .scaledToFill()
             } else {
@@ -19,5 +29,9 @@ struct RemoteArtwork: View {
         .frame(width: size, height: size)
         .clipShape(.rect(cornerRadius: cornerRadius))
         .accessibilityHidden(true)
+        .task(id: url) {
+            guard let url, let image = await ThumbnailCache.load(url, pixels: pixels), !Task.isCancelled else { return }
+            loaded = (url, image)
+        }
     }
 }

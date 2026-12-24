@@ -35,6 +35,8 @@ struct ScriptCompilationTests {
         expectCompiles(AppleMusicScripts.playlists)
         expectCompiles(AppleMusicScripts.play(playlistID: "ABCDEF0123456789"))
         expectCompiles(AppleMusicScripts.play(playlistID: "odd \"quoted\" \\ id"))
+        expectCompiles(AppleMusicScripts.play(trackID: "ABCDEF0123456789", playlistID: "odd \"id\""))
+        expectCompiles(AppleMusicScripts.songs(playlistID: "ABCDEF0123456789", offset: 100, limit: 100))
         expectCompiles(AppleMusicScripts.upNext(limit: 10))
         expectCompiles(AppleMusicScripts.upNext(limit: 0))
     }

@@ -64,7 +64,6 @@
 "Playing on %@" = "%@에서 재생 중";
 "Playlists" = "플레이리스트";
 "Playlists you make or follow will appear here." = "만들거나 팔로우하는 플레이리스트가 여기에 표시됩니다.";
-"Plays this playlist" = "이 플레이리스트 재생";
 "Previous Track" = "이전 트랙";
 "Quit Lyric" = "Lyric 종료";
 "Redirect URI" = "Redirect URI";
@@ -158,3 +157,6 @@
 "Unmute" = "음소거 해제";
 "Volume Up" = "음량 높이기";
 "Volume Down" = "음량 낮추기";
+"No Songs" = "노래 없음";
+"Show Songs" = "노래 보기";
+"Spotify doesn’t share this playlist’s songs with other apps. You can still play it." = "Spotify에서 이 플레이리스트의 노래를 다른 앱과 공유하지 않습니다. 재생은 할 수 있습니다.";

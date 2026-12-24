@@ -64,7 +64,6 @@
 "Playing on %@" = "正在 %@ 中播放";
 "Playlists" = "播放列表";
 "Playlists you make or follow will appear here." = "你创建或关注的播放列表会显示在这里。";
-"Plays this playlist" = "播放此播放列表";
 "Previous Track" = "上一首";
 "Quit Lyric" = "退出 Lyric";
 "Redirect URI" = "重定向 URI";
@@ -158,3 +157,6 @@
 "Unmute" = "取消静音";
 "Volume Up" = "调高音量";
 "Volume Down" = "调低音量";
+"No Songs" = "没有歌曲";
+"Show Songs" = "显示歌曲";
+"Spotify doesn’t share this playlist’s songs with other apps. You can still play it." = "Spotify 不向其他 App 提供此歌单的歌曲。你仍然可以播放它。";

@@ -64,7 +64,6 @@
 "Playing on %@" = "In riproduzione su %@";
 "Playlists" = "Playlist";
 "Playlists you make or follow will appear here." = "Le playlist che crei o segui appariranno qui.";
-"Plays this playlist" = "Riproduce questa playlist";
 "Previous Track" = "Brano precedente";
 "Quit Lyric" = "Esci da Lyric";
 "Redirect URI" = "URI di reindirizzamento";
@@ -158,3 +157,6 @@
 "Unmute" = "Riattiva audio";
 "Volume Up" = "Alza volume";
 "Volume Down" = "Abbassa volume";
+"No Songs" = "Nessun brano";
+"Show Songs" = "Mostra brani";
+"Spotify doesn’t share this playlist’s songs with other apps. You can still play it." = "Spotify non condivide i brani di questa playlist con altre app. Puoi comunque riprodurla.";

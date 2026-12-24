@@ -15,6 +15,7 @@ nonisolated enum SpotifyError: LocalizedError, Equatable, Sendable {
     case invalidResponse
     case network(String)
     case storage
+    case songsNotShared
 
     var errorDescription: String? {
         switch self {
@@ -53,6 +54,8 @@ nonisolated enum SpotifyError: LocalizedError, Equatable, Sendable {
             String(localized: "Couldn’t reach Spotify: \(detail)")
         case .storage:
             String(localized: "Couldn’t save the Spotify login.")
+        case .songsNotShared:
+            String(localized: "Spotify doesn’t share this playlist’s songs with other apps. You can still play it.")
         }
     }
 }

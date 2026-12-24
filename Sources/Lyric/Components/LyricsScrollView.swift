@@ -22,8 +22,9 @@ struct LyricsScrollView: View {
                                 line: line,
                                 isSynced: true,
                                 isCurrent: line.id == currentIndex,
-                                distance: isFollowing ? currentIndex.map { abs(line.id - $0) } : nil,
-                                nextTime: line.id + 1 < lyrics.lines.count ? lyrics.lines[line.id + 1].time : nil
+                                offset: isFollowing ? line.id - (currentIndex ?? -1) : nil,
+                                nextTime: line.id + 1 < lyrics.lines.count ? lyrics.lines[line.id + 1].time : nil,
+                                isInteractive: true
                             )
                         }
                         .buttonStyle(.plain)
@@ -76,7 +77,7 @@ struct LyricsScrollView: View {
 
     private func follow(_ index: Int?) {
         guard let index else { return }
-        withAnimation(Theme.Motion.lyric) {
+        withAnimation(Theme.Motion.lyricFlow(step: 0)) {
             position.scrollTo(id: index, anchor: .center)
         }
     }

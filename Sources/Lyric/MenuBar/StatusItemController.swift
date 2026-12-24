@@ -48,6 +48,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
         itemState.isPopoverShown = true
+        nowPlaying.setWatching(.popover, true)
     }
 
     func popoverShouldClose(_ popover: NSPopover) -> Bool {
@@ -62,6 +63,7 @@ final class StatusItemController: NSObject, NSPopoverDelegate {
 
     func popoverDidClose(_ notification: Notification) {
         itemState.isPopoverShown = false
+        nowPlaying.setWatching(.popover, false)
         // Release the player while it's closed, so it doesn't keep following the song unseen.
         popover.contentViewController = nil
     }
