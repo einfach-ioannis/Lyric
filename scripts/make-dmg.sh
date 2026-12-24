@@ -11,16 +11,17 @@ VERSION="$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' Resourc
 DMG="build/Lyric-${VERSION}.dmg"
 
 VENV=".build/dmg-venv"
-if [[ ! -x "$VENV/bin/dmgbuild" ]]; then
-    python3 -m venv "$VENV"
-    "$VENV/bin/pip" install --quiet dmgbuild
+# Moving the project breaks the environment's fixed paths, so make it again when it doesn't run.
+if ! "$VENV/bin/python3" -c 'import dmgbuild' 2>/dev/null; then
+    python3 -m venv --clear "$VENV"
+    "$VENV/bin/python3" -m pip install --quiet dmgbuild
 fi
 
 # One background file with both 1x and 2x images, so the window is sharp on Retina.
 tiffutil -cathidpicheck scripts/dmg/background.png scripts/dmg/background@2x.png -out build/dmg-background.tiff >/dev/null
 
 rm -f "$DMG"
-"$VENV/bin/dmgbuild" \
+"$VENV/bin/python3" -m dmgbuild \
     -s scripts/dmg/settings.py \
     -D app=build/Lyric.app \
     -D background=build/dmg-background.tiff \
